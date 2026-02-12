@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>University Match Pro 2026</title>
+
+<style>
+body{
+font-family:Arial;
+background:linear-gradient(135deg,#6a11cb,#2575fc);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+.container{
+background:white;
+width:95%;
+max-width:650px;
+padding:25px;
+border-radius:20px;
+box-shadow:0 15px 40px rgba(0,0,0,0.3);
+}
+h2{text-align:center;}
+.option{
+background:#f1f3f8;
+padding:12px;
+margin:8px 0;
+border-radius:10px;
+cursor:pointer;
+transition:0.2s;
+}
+.option:hover{
+background:#d6d9f0;
+}
+.progress{
+text-align:right;
+font-size:14px;
+color:gray;
+}
+.result{
+max-height:70vh;
+overflow-y:auto;
+}
+button{
+background:#6a11cb;
+color:white;
+border:none;
+padding:10px 20px;
+border-radius:8px;
+width:100%;
+margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<div id="quizBox"></div>
+</div>
+
+<script>
+
+const questions = [
+{q:"ถ้าต้องทำรายงานกลุ่ม คุณจะเลือกทำอะไร?",
+a:[
+{text:"เขียนเรียบเรียงเนื้อหา",type:"language"},
+{text:"ตรวจสอบความถูกต้องของข้อมูล",type:"analysis"},
+{text:"ออกแบบหน้าปกและเลย์เอาท์",type:"creative"},
+{text:"ประสานงานสมาชิกในทีม",type:"social"},
+{text:"วางแผนโครงสร้างงานทั้งหมด",type:"leadership"}
+]},
+{q:"คุณสนุกกับกิจกรรมแบบไหนมากที่สุด?",
+a:[
+{text:"โต้วาที/พรีเซนต์",type:"language"},
+{text:"แก้โจทย์ท้าทาย",type:"analysis"},
+{text:"ประกวดออกแบบ",type:"creative"},
+{text:"ค่ายอาสา",type:"social"},
+{text:"กิจกรรมสภานักเรียน",type:"leadership"}
+]},
+{q:"เวลาติดตามข่าว คุณมักสนใจ...",
+a:[
+{text:"บทสัมภาษณ์บุคคลสำคัญ",type:"language"},
+{text:"ตัวเลขเศรษฐกิจ",type:"analysis"},
+{text:"งานโฆษณา/ครีเอทีฟ",type:"creative"},
+{text:"ประเด็นสังคม",type:"social"},
+{text:"กลยุทธ์ธุรกิจ",type:"leadership"}
+]},
+{q:"งานในฝันของคุณใกล้เคียงกับอะไร?",
+a:[
+{text:"นักเขียน/นักข่าว",type:"language"},
+{text:"นักวิเคราะห์ข้อมูล",type:"analysis"},
+{text:"นักออกแบบ/ครีเอเตอร์",type:"creative"},
+{text:"งานบริการ/ท่องเที่ยว",type:"social"},
+{text:"ผู้จัดการ/เจ้าของธุรกิจ",type:"leadership"}
+]},
+{q:"คุณคิดว่าจุดแข็งของตัวเองคือ...",
+a:[
+{text:"การสื่อสาร",type:"language"},
+{text:"คิดเป็นระบบ",type:"analysis"},
+{text:"จินตนาการ",type:"creative"},
+{text:"เข้าใจคนอื่น",type:"social"},
+{text:"การตัดสินใจ",type:"leadership"}
+]}
+];
+
+// เติมคำถามให้ครบ 25 แบบสุ่มแนวคิดเดิม
+while(questions.length<25){
+questions.push(questions[questions.length%5]);
+}
+
+let current=0;
+let scores={language:0,creative:0,analysis:0,social:0,leadership:0};
+
+function showQuestion(){
+if(current>=25){ showResult(); return; }
+
+let q=questions[current];
+
+let html=`<div class="progress">ข้อ ${current+1} / 25</div>
+<h3>${q.q}</h3>`;
+
+q.a.forEach(opt=>{
+html+=`<div class="option" onclick="answer('${opt.type}')">${opt.text}</div>`;
+});
+
+document.getElementById("quizBox").innerHTML=html;
+}
+
+function answer(type){
+scores[type]++;
+current++;
+showQuestion();
+}
+
+function showResult(){
+
+let sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+
+let facultyMap={
+language:["อักษรศาสตร์","มนุษยศาสตร์","วารสารศาสตร์"],
+creative:["นิเทศศาสตร์","ศิลปกรรม","ออกแบบ"],
+analysis:["เศรษฐศาสตร์","บัญชี","บริหารธุรกิจ"],
+social:["การท่องเที่ยว","การโรงแรม","รัฐศาสตร์"],
+leadership:["การจัดการ","บริหารธุรกิจ","นิติศาสตร์"]
+};
+
+let resultHTML=`<div class="result"><h2>ผลลัพธ์ของคุณ</h2>`;
+
+resultHTML+=`<b>คะแนน:</b><br>`;
+for(let s in scores){
+resultHTML+=`${s}: ${scores[s]}<br>`;
+}
+
+resultHTML+=`<br><h3>3 กลุ่มคณะที่เหมาะกับคุณ:</h3>`;
+
+for(let i=0;i<3;i++){
+let key=sorted[i][0];
+resultHTML+=`<b>อันดับ ${i+1}:</b> ${facultyMap[key].join(", ")}<br>`;
+}
+
+resultHTML+=`
+<br><h3>มหาวิทยาลัยแนะนำ</h3>
+มหิดล | ศิลปากร | มช. | ธรรมศาสตร์<br><br>
+
+<b>แนวทางสมัคร TCAS</b><br>
+รอบ 1 Portfolio<br>
+รอบ 2 Quota<br>
+รอบ 3 Admission (ใช้ TGAT + A-Level)<br><br>
+
+ดูรายละเอียดรับสมัครล่าสุดได้ที่<br>
+https://www.mytcas.com
+</div>
+
+<button onclick="location.reload()">ทำแบบทดสอบใหม่</button>
+`;
+
+document.getElementById("quizBox").innerHTML=resultHTML;
+}
+
+showQuestion();
+
+</script>
+</body>
+</html>
